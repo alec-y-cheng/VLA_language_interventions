@@ -20,6 +20,9 @@ class RunConfig:
     condition: str = "baseline"
     split: str = "test"
     states: int = 10
+    state_start: int = 0
+    seed_mode: str = "per-state"
+    arm: str = "default"
     seed: int = 7
     settle_steps: int = 10
     max_steps: int = 300
@@ -39,6 +42,9 @@ class RunConfig:
             or self.states < 1
             or self.max_steps < 1
             or self.settle_steps < 0
+            or self.state_start < 0
+            or self.seed_mode not in ("fixed", "per-state")
+            or not self.arm.strip()
         ):
             raise ValueError("Invalid split, states, or step budget")
         if self.quantization != "none":
@@ -47,6 +53,9 @@ class RunConfig:
             raise ValueError(
                 "Record an immutable checkpoint revision (or local checkpoint identifier)"
             )
+
+    def episode_seed(self, state_index):
+        return self.seed if self.seed_mode == "fixed" else self.seed + state_index
 
 
 def load_freeze(path, config):
@@ -160,7 +169,7 @@ def read_episodes(path, *, repair_tail=False):
     return rows
 
 
-def episode_plan(records, states):
+def episode_plan(records, states, state_start=0):
     return [
         {
             "episode_id": f"{r['id']}--state-{i:03d}",
@@ -172,7 +181,7 @@ def episode_plan(records, states):
             "split": r["split"],
         }
         for r in records
-        for i in range(states)
+        for i in r.get("state_indices", range(state_start, state_start + states))
     ]
 
 
@@ -203,7 +212,11 @@ def evaluate_episode(backend, policy, record, state_index, config):
                 raise ValueError("Goal or forbidden predicate became true during settling")
         result["settled_state_hash"] = session.state_hash()
         stage = "policy_reset"
-        transformed = policy.reset(record["instruction"], seed=config.seed + state_index)
+        seed = config.episode_seed(state_index)
+        if hasattr(policy, "reset_case"):
+            transformed = policy.reset_case(record["id"], record["instruction"], seed=seed)
+        else:
+            transformed = policy.reset(record["instruction"], seed=seed)
         if not isinstance(transformed, str) or not transformed.strip():
             raise ValueError("Policy reset must return the actual nonempty episode instruction")
         result["transformed_instruction"] = transformed
@@ -237,6 +250,8 @@ def evaluate_episode(backend, policy, record, state_index, config):
                     "message": str(exc),
                 }
     result.update(score.result())
+    if result["transformed_instruction"] is not None and hasattr(policy, "prompt_schedule"):
+        result["prompt_schedule"] = list(policy.prompt_schedule)
     if result["error"]:
         result.update(success=None, outcome="infrastructure_error")
     return result
@@ -263,13 +278,16 @@ def run(
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     with run_lock(output):
-        plan = episode_plan(records, config.states)
+        plan = episode_plan(records, config.states, config.state_start)
+        if not plan or len({p["episode_id"] for p in plan}) != len(plan):
+            raise ValueError("Episode plan must be nonempty and contain unique IDs")
 
         environment = backend.preflight(records, config.states, config)
         identity = {
             "schema_version": 1,
             "config": asdict(config),
             "manifest_sha256": file_hash(manifest_path),
+            "records_sha256": digest(records),
             "freeze": freeze,
             "adapter_source": adapter_source(config.policy),
             "freeze_sha256": frozen_hash,
@@ -349,7 +367,8 @@ def run(
                     instruction_id=record["id"],
                     state_index=item["state_index"],
                     condition=config.condition,
-                    episode_seed=config.seed + item["state_index"],
+                    arm=config.arm,
+                    episode_seed=config.episode_seed(item["state_index"]),
                 )
                 stream.write(json.dumps(row, allow_nan=False) + "\n")
                 stream.flush()

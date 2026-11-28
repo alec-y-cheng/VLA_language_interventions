@@ -79,6 +79,7 @@ class OpenVLAPolicy:
         self.processor = AutoProcessor.from_pretrained(str(location), trust_remote_code=False)
         self.options = options
         self.instruction = None
+        self.prompt = None
         self.metadata = {
             "checkpoint": checkpoint,
             "revision": options["revision"],
@@ -98,6 +99,7 @@ class OpenVLAPolicy:
 
         set_seed_everywhere(seed)
         self.instruction = instruction
+        self.prompt = None
 
         return instruction.lower()
 
@@ -108,10 +110,19 @@ class OpenVLAPolicy:
         from experiments.robot.robot_utils import invert_gripper_action, normalize_gripper_action
 
         image = get_libero_image(observation, 224)
+        processor = self.processor
+        if self.prompt is not None:
+            expected = f"In: What action should the robot take to {self.instruction.lower()}?\nOut:"
+
+            def processor(text, image):
+                if text != expected:
+                    raise ValueError("OpenVLA prompt differs from the frozen prompt layout")
+                return self.processor(self.prompt, image)
+
         with torch.inference_mode():
             action = get_vla_action(
                 self.model,
-                self.processor,
+                processor,
                 self.options["checkpoint"],
                 {"full_image": image},
                 self.instruction,

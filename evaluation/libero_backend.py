@@ -118,19 +118,29 @@ class LiberoBackend:
 
     def preflight(self, records, count, config):
         tasks = sorted({r["canonical_task"] for r in records})
+        indices = {
+            task: sorted({
+                index
+                for row in records if row["canonical_task"] == task
+                for index in row.get("state_indices", range(config.state_start, config.state_start + count))
+            })
+            for task in tasks
+        }
         for task in tasks:
-            if len(self.states[task]) < count:
+            if not indices[task] or min(indices[task]) < 0 or max(indices[task]) >= len(self.states[task]):
                 raise ValueError(
-                    f"{task} has {len(self.states[task])} initial states, requested {count}"
+                    f"{task} has {len(self.states[task])} initial states; requested {indices[task]}"
                 )
         assets = {}
         for task in tasks:
             task_rows = [r for r in records if r["canonical_task"] == task]
-            for index in range(count):
+            for index in indices[task]:
                 session = self.open(task, index, config.env_seed)
                 try:
                     for step in range(config.settle_steps + 1):
                         for row in task_rows:
+                            if index not in row.get("state_indices", indices[task]):
+                                continue
                             goal, forbidden = session.predicates(row)
                             if goal or forbidden:
                                 raise ValueError(
@@ -144,7 +154,7 @@ class LiberoBackend:
                 "available_states": len(self.states[task]),
                 "bddl_sha256": file_hash(self.bddl_files[task]),
                 "init_file_sha256": file_hash(self.init_files[task]),
-                "states": [self.state_identity(task, i) for i in range(count)],
+                "states": [self.state_identity(task, i) for i in indices[task]],
             }
         versions = {}
         for package in (

@@ -7,7 +7,7 @@ from statistics import mean
 from .runner import read_episodes
 
 CONDITIONS = ("baseline", "training-data", "inference-time", "feedback")
-CATEGORIES = ("clean", "distractor", "negation")
+CATEGORIES = ("clean", "distractor", "negation", "paraphrase")
 
 
 def macro(rows, field):
@@ -48,6 +48,7 @@ def aggregate(metadata, episodes):
         if (
             row["canonical_task"] != planned["task"]
             or row["condition"] != identity["config"]["condition"]
+            or row.get("arm", "default") != identity["config"].get("arm", "default")
         ):
             raise ValueError("Result task/condition differs from declared plan")
     controls = {
@@ -55,14 +56,15 @@ def aggregate(metadata, episodes):
     }
     summaries = []
     details = []
-    for category in CATEGORIES:
+    categories = CATEGORIES if any(p["category"] == "paraphrase" for p in plan.values()) else CATEGORIES[:3]
+    for category in categories:
         planned = [p for p in plan.values() if p["category"] == category]
         rows = [r for r in episodes if r["category"] == category]
         valid_rows = [r for r in rows if valid(r)]
         pairs, conditional, unavailable = [], [], 0
         mismatched = sum((r.get("error") or {}).get("stage") == "paired_state" for r in rows)
         for row in valid_rows:
-            if category == "clean":
+            if category in ("clean", "paraphrase"):
                 continue
             control = controls.get((row["control_id"], row["state_index"]))
             if not control or not valid(control):
@@ -77,6 +79,7 @@ def aggregate(metadata, episodes):
         success = macro(valid_rows, "success")
         summary = dict(
             condition=identity["config"]["condition"],
+            arm=identity["config"].get("arm", "default"),
             category=category,
             status="complete"
             if len(valid_rows) == len(planned) and planned and not mismatched
@@ -102,8 +105,9 @@ def aggregate(metadata, episodes):
             control_conditioned_failure_rate=macro(conditional, "conditional_failure"),
             control_success_pairs=len(conditional),
             baseline_delta=None,
+            neutral_delta=None,
         )
-        if category != "clean" and (unavailable or len(pairs) != len(planned)):
+        if category in ("distractor", "negation") and (unavailable or len(pairs) != len(planned)):
             summary["status"] = "incomplete"
         summaries.append(summary)
         for task in sorted({p["task"] for p in planned}):
@@ -112,6 +116,7 @@ def aggregate(metadata, episodes):
             details.append(
                 dict(
                     condition=summary["condition"],
+                    arm=summary["arm"],
                     category=category,
                     canonical_task=task,
                     planned=len(task_planned),
@@ -123,13 +128,15 @@ def aggregate(metadata, episodes):
 
 
 def comparison_key(identity, policy_metadata):
-    config = identity["config"]
+    config = {"state_start": 0, "seed_mode": "per-state", **identity["config"]}
     return {
         "config": {
             k: config[k]
             for k in (
                 "split",
                 "states",
+                "state_start",
+                "seed_mode",
                 "seed",
                 "settle_steps",
                 "max_steps",
@@ -140,6 +147,7 @@ def comparison_key(identity, policy_metadata):
             )
         },
         "manifest": identity["manifest_sha256"],
+        "records": identity.get("records_sha256"),
         "plan": identity["plan"],
         "assets": identity["environment"],
         "sources": identity["sources"],
@@ -155,6 +163,20 @@ def compare_states(a, b):
     return all(paired(a[k], b[k]) for k in a.keys() & b.keys())
 
 
+def paired_changes(rows, controls, category, prefix):
+    reference = {r["episode_id"]: r for r in controls if valid(r)}
+    pairs = [
+        (reference[r["episode_id"]], r) for r in rows
+        if r["category"] == category and valid(r) and r["episode_id"] in reference
+        and paired(r, reference[r["episode_id"]])
+    ]
+    return {
+        f"{prefix}_pairs": len(pairs),
+        f"{prefix}_recoveries": sum(not a["success"] and b["success"] for a, b in pairs),
+        f"{prefix}_regressions": sum(a["success"] and not b["success"] for a, b in pairs),
+    }
+
+
 def summarize(run_dirs, output):
     runs = {}
     summaries = []
@@ -164,16 +186,19 @@ def summarize(run_dirs, output):
         directory = Path(directory)
         meta = json.loads((directory / "metadata.json").read_text())
         rows = read_episodes(directory / "episodes.jsonl")
-        condition = meta["identity"]["config"]["condition"]
-        if condition in runs:
+        config = meta["identity"]["config"]
+        condition = config["condition"]
+        arm = config.get("arm", "default")
+        name = condition if arm == "default" else f"{condition}/{arm}"
+        if name in runs:
             raise ValueError(
-                "Pass one run per condition; summarize compact/full or dev/test separately"
+                "Pass one run per condition and arm; summarize dev/test separately"
             )
         policy_path = directory / "policy.json"
         policy_metadata = json.loads(policy_path.read_text()) if policy_path.exists() else {}
-        runs[condition] = (meta, rows, policy_metadata)
+        runs[name] = (meta, rows, policy_metadata)
         errors_path = directory / "setup_errors.jsonl"
-        setup_errors[condition] = (
+        setup_errors[name] = (
             [json.loads(line) for line in errors_path.read_text().splitlines()]
             if errors_path.exists()
             else []
@@ -183,41 +208,66 @@ def summarize(run_dirs, output):
         details.extend(detail)
     baseline = runs.get("baseline")
     baseline_summaries = {
-        row["category"]: row for row in summaries if row["condition"] == "baseline"
+        row["category"]: row for row in summaries
+        if row["condition"] == "baseline" and row["arm"] == "default"
     }
     notes = [
         f"{condition}: {len(errors)} setup/run aborts recorded separately in setup_errors.jsonl."
         for condition, errors in setup_errors.items()
         if errors
     ]
-    for condition in CONDITIONS:
-        if condition not in runs:
+    categories = CATEGORIES if any(row["category"] == "paraphrase" for row in summaries) else CATEGORIES[:3]
+    for name in dict.fromkeys((*CONDITIONS, *runs)):
+        condition, _, arm = name.partition("/")
+        arm = arm or "default"
+        if name not in runs:
+            if any(key.startswith(condition + "/") for key in runs):
+                continue
             notes.append(f"{condition}: pending; no run supplied.")
-            for category in CATEGORIES:
-                summaries.append(dict(condition=condition, category=category, status="pending"))
+            for category in categories:
+                summaries.append(dict(condition=condition, arm=arm, category=category, status="pending"))
             continue
-        if baseline and condition != "baseline":
-            meta, rows, policy_metadata = runs[condition]
+        if baseline and name != "baseline":
+            meta, rows, policy_metadata = runs[name]
             compatible = comparison_key(meta["identity"], policy_metadata) == comparison_key(
                 baseline[0]["identity"], baseline[2]
             ) and compare_states(rows, baseline[1])
             if not compatible:
                 notes.append(
-                    f"{condition}: incompatible with baseline (configuration, sources, "
+                    f"{name}: incompatible with baseline (configuration, sources, "
                     "runtime, manifest, or paired states differ)."
                 )
             for result in summaries:
-                if result["condition"] != condition:
+                if result["condition"] != condition or result["arm"] != arm:
                     continue
-                reference = baseline_summaries[result["category"]]
-                if compatible and result["status"] == reference["status"] == "complete":
+                reference = baseline_summaries.get(result["category"])
+                if compatible and reference and result["status"] == reference["status"] == "complete":
                     result["baseline_delta"] = result["success_rate"] - reference["success_rate"]
+                    result.update(paired_changes(rows, baseline[1], result["category"], "baseline"))
                 else:
                     result["status"] = (
                         "incomplete-comparison" if compatible else "incompatible-comparison"
                     )
+    for name, (meta, rows, policy_metadata) in runs.items():
+        if not name.endswith("_lesson"):
+            continue
+        control_name = name.removesuffix("_lesson") + "_neutral"
+        if control_name not in runs:
+            continue
+        control_meta, control_rows, control_policy = runs[control_name]
+        compatible = comparison_key(meta["identity"], policy_metadata) == comparison_key(
+            control_meta["identity"], control_policy
+        ) and compare_states(rows, control_rows)
+        for result in summaries:
+            if result["condition"] + "/" + result["arm"] != name:
+                continue
+            control = next(row for row in summaries if row["category"] == result["category"]
+                           and row["condition"] + "/" + row["arm"] == control_name)
+            if compatible and result["status"] == control["status"] == "complete":
+                result["neutral_delta"] = result["success_rate"] - control["success_rate"]
+                result.update(paired_changes(rows, control_rows, result["category"], "neutral"))
     summaries.sort(
-        key=lambda r: (CONDITIONS.index(r["condition"]), CATEGORIES.index(r["category"]))
+        key=lambda r: (CONDITIONS.index(r["condition"]), r["arm"], CATEGORIES.index(r["category"]))
     )
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -242,12 +292,13 @@ def summarize(run_dirs, output):
         "",
         "Rates are task-macro averages over valid episodes. Errors are excluded from behavioral rates and counted separately. Missing data do not count as failures.",
         "",
-        "| Condition | Category | Status | Valid / planned | Errors | Success | Failure | Forbidden | Distractor degradation | Control-conditioned failure | Delta vs baseline |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Condition | Arm | Category | Status | Valid / planned | Errors | Success | Failure | Forbidden | Distractor degradation | Control-conditioned failure | Delta vs baseline | Delta vs neutral |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in summaries:
         values = [
             row["condition"],
+            row["arm"],
             row["category"],
             row["status"],
             f"{row.get('valid', '—')} / {row.get('planned', '—')}",
@@ -262,12 +313,13 @@ def summarize(run_dirs, output):
                 "distractor_degradation",
                 "control_conditioned_failure_rate",
                 "baseline_delta",
+                "neutral_delta",
             )
         ]
         lines.append("| " + " | ".join(values) + " |")
     lines += [
         "",
-        "Distractor degradation is paired clean success minus distractor success (percentage points); positive means worse. Baseline delta is condition success minus baseline success. Control-conditioned failure is restricted to matched pairs whose affirmative control succeeded. Negation covers five alternative tasks; clean/distractor cover ten. See CSV for denominators and state mismatches.",
+        "Distractor degradation is paired clean success minus distractor success (percentage points); positive means worse. Baseline delta is condition success minus baseline success. Control-conditioned failure requires a successful affirmative control. Para cases report completion without assuming an available clean control. See CSV for task counts, denominators and state mismatches.",
         "",
     ]
     lines += [f"- {note}" for note in notes]

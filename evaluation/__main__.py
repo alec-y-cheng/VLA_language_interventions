@@ -31,10 +31,14 @@ def main(argv=None):
             help="Simulator predicate checks" if command == "smoke" else "GPU policy rollouts",
         )
         p.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+        p.add_argument("--cases", type=Path)
         p.add_argument("--external", type=Path, default=Path("external"))
-        p.add_argument("--split", choices=("dev", "test"), default="test")
+        p.add_argument("--split", choices=("dev", "test"))
         p.add_argument("--mode", choices=("compact", "full"), default="compact")
         p.add_argument("--states", type=int, help="Override 10 compact / 50 full initial states")
+        p.add_argument("--state-start", type=int)
+        p.add_argument("--task-ids", type=int, nargs="+", choices=range(10))
+        p.add_argument("--seed-mode", choices=("fixed", "per-state"))
         p.add_argument(
             "--ids",
             nargs="+",
@@ -54,6 +58,8 @@ def main(argv=None):
             )
             p.add_argument("--policy", default="evaluation.openvla:make_policy")
             p.add_argument("--freeze", type=Path)
+            p.add_argument("--feedback-artifact", type=Path)
+            p.add_argument("--arm", default="default")
             p.add_argument(
                 "--attention",
                 choices=("flash_attention_2", "sdpa", "eager"),
@@ -84,13 +90,36 @@ def main(argv=None):
             summarize(args.runs, args.output)
             print(f"Comparison written to {args.output}")
         else:
-            rows = select(load_manifest(args.manifest), args.split, args.ids)
+            split = args.split or "test"
+            state_start = args.state_start if args.state_start is not None else 0
             states = args.states if args.states is not None else (50 if args.mode == "full" else 10)
+            manifest_path = args.manifest
+            if args.cases:
+                from .feedback import SPLITS, load_cases
+
+                document, rows = load_cases(args.cases)
+                split = "test" if document["split"] == "final" else "dev"
+                if args.split and args.split != split:
+                    raise ValueError("--split conflicts with the frozen cases")
+                if args.states is not None or args.state_start is not None:
+                    raise ValueError("Frozen cases already specify the state indices")
+                indices = SPLITS[document["split"]]
+                states, state_start = len(indices), indices.start
+                manifest_path = args.cases
+            else:
+                rows = load_manifest(args.manifest)
+            rows = select(rows, split, args.ids)
+            if args.task_ids:
+                rows = [row for row in rows if row["task_index"] in args.task_ids]
+            if not rows:
+                raise ValueError("No instructions match the selected tasks and split")
             if args.command == "run" and args.checkpoint != MODEL and not args.revision:
                 raise ValueError("Checkpoint overrides require an explicit --revision")
             config = RunConfig(
-                split=args.split,
+                split=split,
                 states=states,
+                state_start=state_start,
+                seed_mode=args.seed_mode or ("fixed" if args.cases else "per-state"),
                 seed=args.seed,
             )
             if args.command == "run":
@@ -102,9 +131,23 @@ def main(argv=None):
                     policy=args.policy,
                     attention=args.attention,
                     max_steps=args.max_steps,
+                    arm=args.arm,
                 )
             config.validate()
-            freeze = load_freeze(args.freeze, config) if args.command == "run" else None
+            freeze = None
+            if args.command == "run":
+                if args.feedback_artifact:
+                    from .feedback import prepare_feedback
+
+                    if args.freeze or args.policy != "evaluation.openvla:make_policy":
+                        raise ValueError("--feedback-artifact supplies its own freeze and policy")
+                    condition = config.condition
+                    if condition == "baseline":
+                        condition = "inference-time" if args.arm == "instruction_only_workflow" else "feedback"
+                    config = replace(config, condition=condition, policy="evaluation.feedback:make_policy")
+                    freeze = prepare_feedback(rows, config, args.feedback_artifact, args.cases)
+                else:
+                    freeze = load_freeze(args.freeze, config)
             sources = source_info(args.external)
             from .libero_backend import LiberoBackend
 
@@ -115,7 +158,7 @@ def main(argv=None):
             else:
                 result = run(
                     rows,
-                    args.manifest,
+                    manifest_path,
                     args.output,
                     config,
                     backend,
