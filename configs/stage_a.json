@@ -1,0 +1,18 @@
+{
+  "model_family": "openvla",
+  "pretrained_checkpoint": "openvla/openvla-7b-finetuned-libero-goal",
+  "checkpoint_revision": "fa5ae1e7509348889295bba8e08621d8b55e9baf",
+  "torch_dtype": "bfloat16",
+  "attention_implementation": "flash_attention_2",
+  "task_suite_name": "libero_goal",
+  "task_id": 0,
+  "initial_state_id": 0,
+  "seed": 7,
+  "center_crop": true,
+  "load_in_8bit": false,
+  "load_in_4bit": false,
+  "num_steps_wait": 10,
+  "max_steps": 300,
+  "environment_resolution": 256,
+  "save_video": true
+}

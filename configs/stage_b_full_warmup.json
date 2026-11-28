@@ -1,0 +1,48 @@
+{
+  "model_family": "openvla",
+  "pretrained_checkpoint": "openvla/openvla-7b-finetuned-libero-goal",
+  "checkpoint_revision": "fa5ae1e7509348889295bba8e08621d8b55e9baf",
+  "torch_dtype": "bfloat16",
+  "attention_implementation": "flash_attention_2",
+  "task_suite_name": "libero_goal",
+  "task_ids": [0, 3, 6],
+  "warmup_state_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "seed": 7,
+  "center_crop": true,
+  "load_in_8bit": false,
+  "load_in_4bit": false,
+  "num_steps_wait": 10,
+  "max_steps": 300,
+  "environment_resolution": 256,
+  "save_failure_videos": true,
+  "reflector": {
+    "model": "meta-llama/Meta-Llama-3.1-8B-Instruct",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "torch_dtype": "bfloat16",
+    "attention_implementation": "flash_attention_2",
+    "max_new_tokens": 192,
+    "max_memory_tokens": 25,
+    "max_validation_attempts": 3,
+    "do_sample": false,
+    "prompt_version": "stage_b_short_v1"
+  },
+  "memory": {
+    "instruction_template": "{instruction}. Additional guidance: {memory}",
+    "banned_terms": [
+      "bowl",
+      "cabinet",
+      "cream cheese",
+      "drawer",
+      "plate",
+      "rack",
+      "stove",
+      "wine bottle"
+    ],
+    "shuffled_task_mapping": {
+      "0": 3,
+      "3": 6,
+      "6": 0
+    },
+    "action_change_atol": 1e-06
+  }
+}

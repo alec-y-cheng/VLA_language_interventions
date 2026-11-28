@@ -8,3 +8,15 @@ external/
 data/
 checkpoints/
 runs/
+
+# Local environments, caches, and generated experiment artifacts
+.cache/
+.conda-env/
+.openvla-oft-env/
+.reflector-env/
+.libero/
+artifacts/
+logs/
+rollouts/
+__pycache__/
+*.py[cod]

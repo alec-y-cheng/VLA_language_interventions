@@ -14,8 +14,22 @@ clone_repo() {
     local destination="${EXTERNAL_DIR}/${name}"
 
     if [[ -d "${destination}/.git" ]]; then
-        echo "${name} already exists; skipping."
+        local current_revision
+        current_revision="$(git -C "${destination}" rev-parse HEAD 2>/dev/null || true)"
+        if [[ "${current_revision}" == "${revision}" ]]; then
+            echo "${name} is ready at ${revision}."
+            return
+        fi
+
+        echo "Fetching pinned revision for existing ${name} checkout..."
+        git -C "${destination}" fetch --depth 1 origin "${revision}"
+        git -C "${destination}" checkout --quiet --detach FETCH_HEAD
         return
+    fi
+
+    if [[ -e "${destination}" ]] && [[ -n "$(find "${destination}" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+        echo "Refusing to replace non-git, non-empty path: ${destination}" >&2
+        exit 1
     fi
 
     echo "Downloading ${name}..."
