@@ -39,7 +39,7 @@ project's inference-time and feedback experiments.
 
 [Official Goal training data](https://huggingface.co/datasets/openvla/modified_libero_rlds/tree/main/libero_goal_no_noops) · [OpenVLA LoRA training guide](https://github.com/openvla/openvla#fine-tuning-openvla-via-lora) · [Shared evaluation protocol](../feedback_intervention/README.md#data-and-evaluation)
 
-## 1. Canonical-only LoRA
+## 1. Extra LIBERO-only training LoRA
 
 Train on the original Goal command attached to each demonstration. This arm
 controls for extra optimizer updates and additional exposure to the original
@@ -48,7 +48,7 @@ entire evaluation grid.
 
 ## 2. Paraphrase LoRA
 
-Use the canonical demonstrations and sample a mix of the original instructions
+Use the LIBERO demonstrations and sample a mix of the original instructions
 and reviewed paraphrases. Every wording variant uses the same camera frames and
 action targets as its canonical source. Start with a balanced mix of originals
 and paraphrases so the policy continues to see the standard Goal phrasing.
