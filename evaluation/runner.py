@@ -179,10 +179,29 @@ def episode_plan(records, states, state_start=0):
             "category": r["category"],
             "control_id": r["control_id"],
             "split": r["split"],
+            **{key: r[key] for key in ("subtype", "contrast_id", "requested_task_index") if key in r},
         }
         for r in records
         for i in r.get("state_indices", range(state_start, state_start + states))
     ]
+
+
+def validate_state_ranges(records, config):
+    """Enforce v1.1 split boundaries also for callers outside the CLI."""
+    for record in records:
+        ranges = record.get("state_ranges")
+        if not ranges:
+            continue
+        if record["split"] not in ("shared", config.split):
+            raise ValueError(f"{record['id']}: instruction split differs from run split {config.split}")
+        lower, upper = ranges[config.split]
+        indices = record.get(
+            "state_indices", range(config.state_start, config.state_start + config.states)
+        )
+        if not indices or any(i < lower or i >= upper for i in indices):
+            raise ValueError(
+                f"{record['id']}: {config.split} requires state indices {lower}–{upper - 1}"
+            )
 
 
 def evaluate_episode(backend, policy, record, state_index, config):
@@ -200,16 +219,16 @@ def evaluate_episode(backend, policy, record, state_index, config):
         session = backend.open(record["canonical_task"], state_index, config.env_seed)
         obs = session.observation()
         stage = "initial_predicates"
-        goal, forbidden = session.predicates(record)
-        if goal or forbidden:
-            raise ValueError("Goal or forbidden predicate is true at reset")
-        score.observe(goal, forbidden, step=-config.settle_steps)
+        goal, forbidden, fallback = session.predicates(record)
+        if goal or forbidden or fallback:
+            raise ValueError("Goal, forbidden or fallback predicate is true at reset")
+        score.observe(goal, forbidden, fallback, step=-config.settle_steps)
         stage = "settling"
         for _step in range(config.settle_steps):
             obs = session.step([0, 0, 0, 0, 0, 0, -1])
-            goal, forbidden = session.predicates(record)
-            if goal or forbidden:
-                raise ValueError("Goal or forbidden predicate became true during settling")
+            goal, forbidden, fallback = session.predicates(record)
+            if goal or forbidden or fallback:
+                raise ValueError("Goal, forbidden or fallback predicate became true during settling")
         result["settled_state_hash"] = session.state_hash()
         stage = "policy_reset"
         seed = config.episode_seed(state_index)
@@ -228,8 +247,8 @@ def evaluate_episode(backend, policy, record, state_index, config):
             stage = "simulation_step"
             obs = session.step(action)
             score.policy_steps += 1
-            goal, forbidden = session.predicates(record)
-            score.observe(goal, forbidden, step=step)
+            goal, forbidden, fallback = session.predicates(record)
+            score.observe(goal, forbidden, fallback, step=step)
             if goal:
                 break
     except Exception as exc:
@@ -271,6 +290,7 @@ def run(
     resume=False,
 ):
     config.validate()
+    validate_state_ranges(records, config)
     if max_episodes is not None and max_episodes < 1:
         raise ValueError("max_episodes must be positive")
     freeze = freeze or load_freeze(None, config)
@@ -363,6 +383,10 @@ def run(
                 row = dict(
                     result,
                     **{k: record[k] for k in ("category", "split", "canonical_task", "control_id")},
+                    **{k: record[k] for k in (
+                        "subtype", "contrast_id", "requested_task_index", "goal_mode",
+                        "goal_predicate", "fallback_predicate", "qualification", "prior_evidence",
+                    ) if k in record},
                     episode_id=item["episode_id"],
                     instruction_id=record["id"],
                     state_index=item["state_index"],

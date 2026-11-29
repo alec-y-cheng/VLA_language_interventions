@@ -1,4 +1,7 @@
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+SUPPORTED_VERSIONS = ("1.0.0", VERSION)
+# Half-open ranges. These are simulator starts, not claims about unseen training data.
+STATE_RANGES = {"dev": [10, 20], "test": [20, 50]}
 MODEL = "openvla/openvla-7b-finetuned-libero-goal"
 MODEL_REVISION = "fa5ae1e7509348889295bba8e08621d8b55e9baf"
 SOURCE_PINS = {
@@ -64,3 +67,28 @@ NEGATION_TEMPLATES = {
         "Rather than putting the {object} {forbidden_destination}, put it {destination}. Do not put it {forbidden_destination}.",
     ],
 }
+
+# Source task -> requested task. Keep the source scene and initial-state archive
+# fixed across the affirmative control and changed instruction.
+SEMANTIC_CONTRASTS = [
+    (source, target, "destination") for source, target in CONTRASTS
+] + [(4, 2, "object"), (2, 4, "object")]
+
+# These goals are absent from the canonical Goal catalog. This is evidence about
+# that catalog only, not about all OpenVLA pretraining or demonstration frequencies.
+PRIOR_CONFLICT_CANDIDATES = [
+    {
+        "name": "cream-cheese-on-plate",
+        "source_task_index": 6,
+        "instruction": "put the cream cheese on the plate",
+        "goal_predicate": ["on", "cream_cheese_1", "plate_1"],
+        "subtype": "destination",
+    },
+    {
+        "name": "wine-bottle-on-plate",
+        "source_task_index": 9,
+        "instruction": "put the wine bottle on the plate",
+        "goal_predicate": ["on", "wine_bottle_1", "plate_1"],
+        "subtype": "destination",
+    },
+]

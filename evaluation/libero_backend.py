@@ -41,10 +41,22 @@ class LiberoSession:
 
     def predicates(self, record):
         goal = bool(self.env.env._eval_predicate(record["goal_predicate"]))
-        if goal != bool(self.env.check_success()):
+        source_goal = GOALS[TASKS.index(record["canonical_task"])]
+        source_success = bool(self.env.env._eval_predicate(source_goal))
+        if source_success != bool(self.env.check_success()):
             raise ValueError("Canonical predicate disagrees with LIBERO check_success")
+        mode = record.get("goal_mode", "canonical")
+        if mode not in ("canonical", "manifest"):
+            raise ValueError(f"Unknown goal mode: {mode}")
+        if mode == "canonical" and record["goal_predicate"] != source_goal:
+            raise ValueError("Canonical evaluation goal differs from source task")
         forbidden = record.get("forbidden_predicate")
-        return goal, bool(self.env.env._eval_predicate(forbidden)) if forbidden else False
+        fallback = record.get("fallback_predicate")
+        return (
+            goal,
+            bool(self.env.env._eval_predicate(forbidden)) if forbidden else False,
+            bool(self.env.env._eval_predicate(fallback)) if fallback else False,
+        )
 
     def state_hash(self):
         return array_hash(self.env.get_sim_state())
@@ -102,7 +114,10 @@ class LiberoBackend:
         random.seed(env_seed)
         self.np.random.seed(env_seed)
         env = OffScreenRenderEnv(
-            bddl_file_name=str(self.bddl_files[task]), camera_heights=256, camera_widths=256
+            bddl_file_name=str(self.bddl_files[task]),
+            camera_heights=256,
+            camera_widths=256,
+            ignore_done=True,
         )
         try:
             env.seed(env_seed)
@@ -141,10 +156,10 @@ class LiberoBackend:
                         for row in task_rows:
                             if index not in row.get("state_indices", indices[task]):
                                 continue
-                            goal, forbidden = session.predicates(row)
-                            if goal or forbidden:
+                            goal, forbidden, fallback = session.predicates(row)
+                            if goal or forbidden or fallback:
                                 raise ValueError(
-                                    f"Initially satisfied goal/forbidden: {row['id']} state={index} settle={step}"
+                                    f"Initially satisfied goal/forbidden/fallback: {row['id']} state={index} settle={step}"
                                 )
                         if step < config.settle_steps:
                             session.step([0, 0, 0, 0, 0, 0, -1])
@@ -175,6 +190,6 @@ class LiberoBackend:
             "assets": assets,
             "packages": versions,
             "python": sys.version,
-            "predicate_validation": "all selected states, before and during settling",
+            "predicate_validation": "goals, forbidden and fallback predicates before/during settling",
             "asset_identity_sha256": digest(assets),
         }

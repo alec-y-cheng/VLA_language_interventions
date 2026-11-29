@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vla-language-evaluation"
-version = "1.0.0"
-description = "Reproducible LIBERO-Goal negation and distractor evaluation"
+version = "1.1.0"
+description = "Manifest-driven LIBERO-Goal language robustness evaluation"
 requires-python = ">=3.10"
 dependencies = []
 

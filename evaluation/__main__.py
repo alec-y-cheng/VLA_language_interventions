@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from .catalog import MODEL, MODEL_REVISION
+from .catalog import MODEL, MODEL_REVISION, SUPPORTED_VERSIONS, VERSION
 from .manifest import (
     DEFAULT_MANIFEST,
     load_manifest,
@@ -12,14 +12,15 @@ from .manifest import (
     validate_sources,
     write_manifest,
 )
-from .runner import RunConfig, load_freeze, record_run_error, run, source_info
+from .runner import RunConfig, load_freeze, record_run_error, run, source_info, validate_state_ranges
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Negation and distractor evaluation, v1.0.0")
+    parser = argparse.ArgumentParser(description=f"Manifest-driven language evaluation, v{VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Rebuild versioned JSONL instructions")
-    build.add_argument("--output", type=Path, default=DEFAULT_MANIFEST)
+    build.add_argument("--output", type=Path, help="Default: instructions-v<VERSION>.jsonl")
+    build.add_argument("--version", choices=SUPPORTED_VERSIONS, default=VERSION)
     check = sub.add_parser(
         "validate", help="Dependency-free dataset and optional pinned BDDL check"
     )
@@ -35,9 +36,17 @@ def main(argv=None):
         p.add_argument("--external", type=Path, default=Path("external"))
         p.add_argument("--split", choices=("dev", "test"))
         p.add_argument("--mode", choices=("compact", "full"), default="compact")
-        p.add_argument("--states", type=int, help="Override 10 compact / 50 full initial states")
+        p.add_argument(
+            "--states", type=int,
+            help="Override state count: compact uses 10; full uses the remaining split (legacy: 50)",
+        )
         p.add_argument("--state-start", type=int)
         p.add_argument("--task-ids", type=int, nargs="+", choices=range(10))
+        p.add_argument(
+            "--categories", nargs="+",
+            choices=("clean", "distractor", "negation", "semantic", "prior_conflict", "paraphrase"),
+            help="Select categories; paired clean controls are included automatically",
+        )
         p.add_argument("--seed-mode", choices=("fixed", "per-state"))
         p.add_argument(
             "--ids",
@@ -76,13 +85,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            rows = write_manifest(args.output)
+            rows = write_manifest(args.output, args.version)
             print(json.dumps(validate(rows), indent=2))
         elif args.command == "validate":
             rows = load_manifest(args.manifest)
             result = validate(rows)
             if args.libero_root:
-                result.update(validate_sources(args.libero_root))
+                result.update(validate_sources(args.libero_root, rows[0]["version"]))
             print(json.dumps(result, indent=2))
         elif args.command == "summarize":
             from .summarize import summarize
@@ -108,7 +117,14 @@ def main(argv=None):
                 manifest_path = args.cases
             else:
                 rows = load_manifest(args.manifest)
-            rows = select(rows, split, args.ids)
+                ranges = rows[0].get("state_ranges")
+                if ranges:
+                    lower, upper = ranges[split]
+                    state_start = args.state_start if args.state_start is not None else lower
+                    states = args.states if args.states is not None else (
+                        min(10, upper - state_start) if args.mode == "compact" else upper - state_start
+                    )
+            rows = select(rows, split, args.ids, args.categories)
             if args.task_ids:
                 rows = [row for row in rows if row["task_index"] in args.task_ids]
             if not rows:
@@ -134,6 +150,7 @@ def main(argv=None):
                     arm=args.arm,
                 )
             config.validate()
+            validate_state_ranges(rows, config)
             freeze = None
             if args.command == "run":
                 if args.feedback_artifact:
