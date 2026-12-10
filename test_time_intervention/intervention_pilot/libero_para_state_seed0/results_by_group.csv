@@ -1,0 +1,7 @@
+group,condition,successes,episodes,rate
+bddl_files,identity,88,100,0.88
+bddl_files,identity-canon,89,100,0.89
+bddl_files,seed,39,100,0.39
+bddl_files,seed-canon,94,100,0.94
+bddl_files,gepa,93,100,0.93
+bddl_files,pb,91,100,0.91

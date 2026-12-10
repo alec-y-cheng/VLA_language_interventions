@@ -1,0 +1,34 @@
+/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/core/engine.py:742: UserWarning: cloudpickle is not installed; falling back to standard pickle. Install it with: pip install gepa[full]  or  pip install cloudpickle
+  state.save(self.run_dir, use_cloudpickle=self.use_cloudpickle)
+WARNING: empty candidate prompt for libero_para:task9:state1:347d6a9944d0; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task3:state2:83326a7871ed; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task6:state4:13fb4d263849; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task3:state9:b9250c11c07d; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task9:state7:1967b15c07b9; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task1:state4:a91c722df5fa; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task2:state1:7efea9eef43b; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task5:state6:3c86008eb0fa; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task8:state5:e23edf22541d; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task6:state7:f69ba803d3c0; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task3:state7:0e8b350f5997; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task1:state0:5d3a4a97163f; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task7:state1:b59044a63f70; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task4:state3:5ce69097c012; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task0:state5:ac343302ee1a; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task4:state6:7169f26a1c99; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task9:state2:98527861ea73; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task6:state3:3ca8242946c5; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task2:state7:c2c45794354c; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task5:state8:ab55f2117a63; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task0:state1:c02a7c146ead; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task7:state6:54fc4544ed66; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task0:state9:c14c5dfef42b; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task2:state6:8da6c3deee47; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task8:state4:2d5ee75815eb; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task8:state8:3aac4af505ed; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task7:state4:16a179f3296b; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task5:state7:7059a85bfbaf; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task1:state7:6290cd96ea86; scored 0 without a rollout
+WARNING: empty candidate prompt for libero_para:task4:state0:b43b28fee066; scored 0 without a rollout
+/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/core/engine.py:889: UserWarning: cloudpickle is not installed; falling back to standard pickle. Install it with: pip install gepa[full]  or  pip install cloudpickle
+  state.save(self.run_dir, use_cloudpickle=self.use_cloudpickle)

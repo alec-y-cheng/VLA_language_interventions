@@ -1,0 +1,2 @@
+{"case_id": "libero_goal:task0:state0:clean", "status": "error", "success": null, "error": "Rewriter HTTP 401: {\"error\":\"Unauthorized\"}"}
+{"case_id": "libero_goal:task0:state1:clean", "status": "error", "success": null, "error": "Rewriter HTTP 401: {\"error\":\"Unauthorized\"}"}

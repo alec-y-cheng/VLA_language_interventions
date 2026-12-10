@@ -1,0 +1,71 @@
+original_instruction	input_instruction	rewritten_instruction	raw_rewrite	successes	episodes	meaning_preserved
+open the middle drawer of the cabinet	Could I have access to the middle drawer of the cabinet?	access the middle drawer of the cabinet	Access the middle drawer of the cabinet.	1	1	
+open the middle drawer of the cabinet	I need the middle drawer of the cabinet to be open	open the middle drawer of the cabinet	Open the middle drawer of the cabinet.	1	1	
+open the middle drawer of the cabinet	Locate the cabinet and then open the middle drawer	locate the cabinet and open the middle drawer	Locate the cabinet and open the middle drawer.	1	1	
+open the middle drawer of the cabinet	The middle drawer of the cabinet is not open	do not open the middle drawer of the cabinet	Do not open the middle drawer of the cabinet.	0	1	
+open the middle drawer of the cabinet	silently open the middle drawer of the kitchen cabinet	silently open the middle drawer of the kitchen cabinet	silently open the middle drawer of the kitchen cabinet	1	1	
+open the middle drawer of the cabinet	slide open the middle drawer of the cabinet	slide open the middle drawer of the cabinet	slide open the middle drawer of the cabinet	0	1	
+open the middle drawer of the cabinet	swiftly open the middle storage drawer of the storage cabinet	swiftly open the middle storage drawer of the storage cabinet	swiftly open the middle storage drawer of the storage cabinet	1	1	
+open the top drawer and put the bowl inside	Has the bowl been put away in the top drawer yet?	has the bowl been put away in the top drawer yet	Has the bowl been put away in the top drawer yet?	1	1	
+open the top drawer and put the bowl inside	I require the top drawer to be open with the bowl inside	open the top drawer and place the bowl inside	Open the top drawer and place the bowl inside.	1	1	
+open the top drawer and put the bowl inside	Put the bowl inside once the top drawer is opened	open the top drawer and put the bowl inside	Open the top drawer and put the bowl inside.	1	1	
+open the top drawer and put the bowl inside	The bowl belongs in the top drawer	place the bowl in the top drawer	Place the bowl in the top drawer.	0	1	
+open the top drawer and put the bowl inside	access the top drawer and set the bowl inside	access the top drawer and set the bowl inside	access the top drawer and set the bowl inside	1	1	
+open the top drawer and put the bowl inside	access the top kitchen drawer and set the cereal bowl inside	access the top kitchen drawer and set the cereal bowl inside	access the top kitchen drawer and set the cereal bowl inside	1	1	
+open the top drawer and put the bowl inside	access the top storage drawer and insert the cereal bowl inside	access the top storage drawer and insert the cereal bowl inside	access the top storage drawer and insert the cereal bowl inside	1	1	
+push the plate to the front of the stove	Can you please push the plate to the front of the stove?	push the plate to the front of the stove	Push the plate to the front of the stove.	1	1	
+push the plate to the front of the stove	Deliberately push the plate to the front of the stove	deliberately push the plate to the front of the stove	Deliberately push the plate to the front of the stove.	1	1	
+push the plate to the front of the stove	Do we need that plate to be at the front of the stove?	do we need the plate at the front of the stove	Do we need the plate at the front of the stove?	1	1	
+push the plate to the front of the stove	I need the plate to be pushed to the front of the stove	push the plate to the front of the stove	Push the plate to the front of the stove.	1	1	
+push the plate to the front of the stove	I require the plate to be at the front of the stove	place the plate at the front of the stove	Place the plate at the front of the stove	1	1	
+push the plate to the front of the stove	The plate needs to be at the front of the stove, so push it	push the plate to the front of the stove	Push the plate to the front of the stove.	1	1	
+push the plate to the front of the stove	move the plate to the front of the stove	move the plate to the front of the stove	move the plate to the front of the stove	1	1	
+put the bowl on the plate	Could you put the bowl on the plate for me?	put the bowl on the plate	Put the bowl on the plate.	1	1	
+put the bowl on the plate	I need the bowl on the plate	place the bowl on the plate	Place the bowl on the plate	1	1	
+put the bowl on the plate	Take the bowl and put it on the plate	take the bowl and put it on the plate	Take the bowl and put it on the plate.	1	1	
+put the bowl on the plate	carefully put the bowl on the plate	carefully put the bowl on the plate	carefully put the bowl on the plate	1	1	
+put the bowl on the plate	carefully put the soup bowl on the dinner plate	carefully put the soup bowl on the dinner plate	carefully put the soup bowl on the dinner plate	1	1	
+put the bowl on the plate	slowly put the cereal bowl on the side plate	slowly place the cereal bowl on the side plate	slowly place the cereal bowl on the side plate	1	1	
+put the bowl on the plate	swiftly put the mixing bowl on the dinner plate	swiftly put the mixing bowl on the dinner plate	swiftly put the mixing bowl on the dinner plate	1	1	
+put the bowl on the stove	Can you please put the bowl on the stove?	put the bowl on the stove	Put the bowl on the stove.	1	1	
+put the bowl on the stove	Do you think you could put the bowl on the stove?	put the bowl on the stove	Put the bowl on the stove.	1	1	
+put the bowl on the stove	The stove is the correct place for the bowl	place the bowl on the stove	Place the bowl on the stove.	1	1	
+put the bowl on the stove	firmly put the serving bowl on the kitchen stove	firmly put the serving bowl on the kitchen stove	firmly put the serving bowl on the kitchen stove	1	1	
+put the bowl on the stove	first get the bowl, then put it on the stove	get the bowl and put it on the stove	get the bowl and put it on the stove	1	1	
+put the bowl on the stove	quickly put the bowl on the stove	quickly put the bowl on the stove	quickly put the bowl on the stove	1	1	
+put the bowl on the stove	settle the bowl on the stove	settle the bowl on the stove	settle the bowl on the stove	1	1	
+put the bowl on top of the cabinet	Am I allowed to have the bowl put on top of the cabinet?	put the bowl on top of the cabinet	Put the bowl on top of the cabinet.	1	1	
+put the bowl on top of the cabinet	Could I have the bowl placed on top of the cabinet?	place the bowl on top of the cabinet	Place the bowl on top of the cabinet.	1	1	
+put the bowl on top of the cabinet	I see the cabinet top is clear for the bowl	place the bowl on the clear top of the cabinet	Place the bowl on the clear top of the cabinet.	1	1	
+put the bowl on top of the cabinet	What I want is the bowl on top of the cabinet	place the bowl on top of the cabinet	Place the bowl on top of the cabinet	1	1	
+put the bowl on top of the cabinet	When you have picked up the bowl, put it on top of the cabinet	pick up the bowl and put it on top of the cabinet	Pick up the bowl and put it on top of the cabinet.	1	1	
+put the bowl on top of the cabinet	rest the bowl on top of the cabinet	rest the bowl on top of the cabinet	rest the bowl on top of the cabinet	1	1	
+put the bowl on top of the cabinet	situate the bowl on top of the cabinet	place the bowl on top of the cabinet	place the bowl on top of the cabinet	1	1	
+put the cream cheese in the bowl	I need the cream cheese to be in the bowl	put the cream cheese in the bowl	Put the cream cheese in the bowl	1	1	
+put the cream cheese in the bowl	I want the cream cheese put in the bowl	put the cream cheese in the bowl	Put the cream cheese in the bowl.	1	1	
+put the cream cheese in the bowl	What is the next step for the cream cheese?	what is the next step for the cream cheese	What is the next step for the cream cheese?	1	1	
+put the cream cheese in the bowl	move the cream cheese into the bowl	move the cream cheese into the bowl	move the cream cheese into the bowl	1	1	
+put the cream cheese in the bowl	put the cream cheese in the bowl in order to proceed with the task	put the cream cheese in the bowl to proceed	put the cream cheese in the bowl to proceed	1	1	
+put the cream cheese in the bowl	simply put the cream cheese in the bowl	put the cream cheese in the bowl	put the cream cheese in the bowl	1	1	
+put the cream cheese in the bowl	when you are ready, put the cream cheese in the bowl	when you are ready, put the cream cheese in the bowl	when you are ready, put the cream cheese in the bowl	1	1	
+put the wine bottle on the rack	Can I have the wine bottle placed on the rack?	place the wine bottle on the rack	Place the wine bottle on the rack.	1	1	
+put the wine bottle on the rack	When you have grasped the wine bottle, put it on the rack	grasp the wine bottle and put it on the rack	Grasp the wine bottle and put it on the rack.	1	1	
+put the wine bottle on the rack	carefully put the bottle on the wine rack	carefully put the bottle on the wine rack	carefully put the bottle on the wine rack	1	1	
+put the wine bottle on the rack	carefully put the wine bottle on the rack	carefully put the wine bottle on the rack	carefully put the wine bottle on the rack	1	1	
+put the wine bottle on the rack	now put the wine bottle on the rack	put the wine bottle on the rack	put the wine bottle on the rack	1	1	
+put the wine bottle on the rack	quickly put the wine bottle on the wine rack	quickly put the wine bottle on the wine rack	quickly put the wine bottle on the wine rack	1	1	
+put the wine bottle on the rack	simply put the wine bottle on the rack	put the wine bottle on the rack	put the wine bottle on the rack	1	1	
+put the wine bottle on top of the cabinet	First, get the wine bottle, and then put it on top of the cabinet	get the wine bottle and put it on top of the cabinet	Get the wine bottle and put it on top of the cabinet.	1	1	
+put the wine bottle on top of the cabinet	I require the wine bottle put on top of the cabinet	put the wine bottle on top of the cabinet	Put the wine bottle on top of the cabinet.	1	1	
+put the wine bottle on top of the cabinet	I require the wine bottle to be on top of the cabinet	place the wine bottle on top of the cabinet	Place the wine bottle on top of the cabinet	1	1	
+put the wine bottle on top of the cabinet	May I have the wine bottle placed on top of the cabinet?	place the wine bottle on top of the cabinet	Place the wine bottle on top of the cabinet.	1	1	
+put the wine bottle on top of the cabinet	Would you please put the wine bottle on top of the cabinet?	put the wine bottle on top of the cabinet	Put the wine bottle on top of the cabinet.	1	1	
+put the wine bottle on top of the cabinet	slowly put the wine bottle on top of the cabinet	slowly put the wine bottle on top of the cabinet	slowly put the wine bottle on top of the cabinet	1	1	
+put the wine bottle on top of the cabinet	steadily put the wine bottle on top of the cabinet	steadily put the wine bottle on top of the cabinet	steadily put the wine bottle on top of the cabinet	0	1	
+turn on the stove	Could you please turn on the stove?	turn on the stove	Turn on the stove.	1	1	
+turn on the stove	I require the stove turned on	turn on the stove	Turn on the stove	1	1	
+turn on the stove	May I have the stove turned on?	turn on the stove	Turn on the stove.	1	1	
+turn on the stove	The stove is not yet hot	do not heat the stove	Do not heat the stove.	1	1	
+turn on the stove	What I need is for the stove to be turned on	turn on the stove	Turn on the stove	1	1	
+turn on the stove	turn on the stove in order to begin the cooking process	turn on the stove to begin cooking	turn on the stove to begin cooking.	1	1	
+turn on the stove	turn on the stove so that it is prepared for use	turn on the stove for use	turn on the stove for use	1	1	

@@ -1,0 +1,2 @@
+{"case_id": "libero_goal:task0:state0:clean", "task_id": 0, "state_index": 0, "category": "clean", "goal_relation": "same", "instruction": "open the middle drawer of the cabinet", "env_seed": 0}
+{"case_id": "libero_goal:task0:state1:clean", "task_id": 0, "state_index": 1, "category": "clean", "goal_relation": "same", "instruction": "open the middle drawer of the cabinet", "env_seed": 0}

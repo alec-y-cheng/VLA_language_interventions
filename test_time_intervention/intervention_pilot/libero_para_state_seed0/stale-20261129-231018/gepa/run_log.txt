@@ -1,0 +1,41 @@
+Iteration 0: Base program full valset score: 0.9 over 40 / 40 examples
+Iteration 1: Selected program 0 score: 0.9
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+Iteration 1: Proposed new text for current_candidate: 
+Iteration 1: Exception during optimization: Candidate must be a nonempty prompt string
+Traceback (most recent call last):
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/core/engine.py", line 846, in run
+    proposals = self.reflective_proposer.propose(state)
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/proposer/reflective_mutation/reflective_mutation.py", line 550, in propose
+    child_evals = self._batch_evaluate(child_items)
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/proposer/reflective_mutation/reflective_mutation.py", line 235, in _batch_evaluate
+    return batch_fn(items)
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/adapters/optimize_anything_adapter/optimize_anything_adapter.py", line 440, in batch_evaluate
+    return [self.evaluate(batch, candidate, capture_traces=True) for candidate, batch in items]
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/adapters/optimize_anything_adapter/optimize_anything_adapter.py", line 440, in <listcomp>
+    return [self.evaluate(batch, candidate, capture_traces=True) for candidate, batch in items]
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/adapters/optimize_anything_adapter/optimize_anything_adapter.py", line 389, in evaluate
+    raw_results = [self._call_evaluator(candidate, example) for example in batch]
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/adapters/optimize_anything_adapter/optimize_anything_adapter.py", line 389, in <listcomp>
+    raw_results = [self._call_evaluator(candidate, example) for example in batch]
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/adapters/optimize_anything_adapter/optimize_anything_adapter.py", line 350, in _call_evaluator
+    result = self._resolve_pair(candidate, example)
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/adapters/optimize_anything_adapter/optimize_anything_adapter.py", line 317, in _resolve_pair
+    return self.evaluator(
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/optimize_anything.py", line 1111, in __call__
+    return self._wrapped(candidate, example=example, **kwargs)
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/optimize_anything.py", line 1058, in wrapped_evaluator
+    raise result
+  File "/content/openvla-oft/venv-gepa/lib/python3.10/site-packages/gepa/optimize_anything.py", line 1044, in wrapped_evaluator
+    result = evaluator_fn(eval_candidate, **filtered)
+  File "/content/openvla-oft/experiments/robot/libero/optimize_interventions.py", line 62, in evaluate
+    return self._evaluate(candidate, example)
+  File "/content/openvla-oft/experiments/robot/libero/optimize_interventions.py", line 69, in _evaluate
+    raise ValueError("Candidate must be a nonempty prompt string")
+ValueError: Candidate must be a nonempty prompt string
+

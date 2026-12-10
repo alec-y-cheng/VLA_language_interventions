@@ -1,0 +1,1 @@
+Rewrite the robot instruction as one short, direct instruction. Preserve the exact action, objects, spatial relations, destinations, and all constraints or negations. Remove only irrelevant wording. Do not add information. Return only the rewritten instruction.
