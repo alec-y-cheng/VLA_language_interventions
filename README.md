@@ -9,7 +9,7 @@ CS 7650 group project comparing language interventions for vision-language-actio
 | `main` | Shared project setup and bootstrap script for downloading external repositories. |
 | `alec-feedback-intervention` | OpenVLA baseline, Gemma feedback experiments, and training-data LoRA interventions on LIBERO-Goal and LIBERO-Para. |
 | `evaluation-branch-extension` | The evaluation framework for running our extended tests. |
-| `test_time_intervention` | Inference-time instruction rewriting and prompt optimization with GEPA and PromptBreeder, evaluated using a frozen OpenVLA-OFT policy. |
+| `test_time_intervention` | Inference-time instruction rewriting and prompt optimization with GEPA and PromptBreeder, evaluated using a frozen OpenVLA policy. |
 
 ## Shared components
 
