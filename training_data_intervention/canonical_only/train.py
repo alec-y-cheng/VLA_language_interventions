@@ -77,10 +77,7 @@ def main():
     parser.add_argument("--mix-check", type=Path)
     parser.add_argument("--noise-bank", type=Path)
     parser.add_argument("--noise-check", type=Path)
-    parser.add_argument("--paraphrase-bank", type=Path)
-    parser.add_argument("--paraphrase-check", type=Path)
-    parser.add_argument("--arm", choices=("canonical_only", "counterfactual", "noise_only", "paraphrase"),
-                        default="canonical_only")
+    parser.add_argument("--arm", choices=("canonical_only", "noise_only"), default="canonical_only")
     args = parser.parse_args()
     if min(args.steps, args.batch_size, args.grad_accumulation) < 1 or args.save_every < 0:
         parser.error("Training steps and batch settings must be positive and --save-every nonnegative.")
@@ -92,11 +89,6 @@ def main():
         parser.error("Noise training needs the bank and its prompt check.")
     if args.arm != "noise_only" and (args.noise_bank or args.noise_check):
         parser.error("Noise inputs require --arm noise_only.")
-    if args.arm == "paraphrase" and (not args.paraphrase_bank or not args.paraphrase_check):
-        parser.error("Paraphrase training needs the reviewed bank and its verification.")
-    if args.arm != "paraphrase" and (args.paraphrase_bank or args.paraphrase_check):
-        parser.error("Paraphrase inputs require --arm paraphrase.")
-
     from scripts.run_stage_a import load_openvla
 
     import numpy as np
@@ -144,15 +136,6 @@ def main():
         annotations = augmentation.NoiseBank(args.noise_bank, cfg.pretrained_checkpoint, cfg.checkpoint_revision)
         prompt_builder = augmentation.prompt_builder()
         extra_inputs["noise_inputs"] = noise_inputs
-    if args.arm == "paraphrase":
-        from training_data_intervention.paraphrase import augmentation
-
-        paraphrase_inputs = augmentation.signature(args.paraphrase_bank, statistics)
-        checks = read_json(args.paraphrase_check)
-        if any(checks[key] != value for key, value in paraphrase_inputs.items()):
-            raise ValueError("The paraphrase bank or annotations changed since verification.")
-        annotations = augmentation.ParaphraseBank(args.paraphrase_bank)
-        extra_inputs["paraphrase_inputs"] = paraphrase_inputs
     freeze(args.output / "inputs.json", {
         "arm": args.arm, "checkpoint": cfg.pretrained_checkpoint, "checkpoint_revision": cfg.checkpoint_revision,
         "dataset": data, "config_sha256": digest(CONFIG), "runner_sha256": digest(__file__),
@@ -190,7 +173,6 @@ def main():
     optimizer = torch.optim.AdamW(params, lr=learning_rate)
     losses = []
     scripted_counts = Counter()
-    scripted_arm = "canonical_only" if annotations else args.arm
     official_draws = 0
     training_started = time.monotonic()
     model.train()
@@ -201,7 +183,7 @@ def main():
                 samples = []
                 for _ in range(args.batch_size):
                     draw = next(draws)
-                    sample, label = mix.scripted_sample(scripted_pool, draw, scripted_arm, resize_size)
+                    sample, label = mix.scripted_sample(scripted_pool, draw, "canonical_only", resize_size)
                     if annotations:
                         annotations.add_to_scripted(sample, draw[0], label)
                     samples.append(data_transform(sample))
